@@ -10,6 +10,10 @@ ActionMailer delivery method.
 Same 18 resources and 174 methods as the Node, Python, PHP and Go SDKs. No runtime
 dependencies.
 
+**Documentation:** [guides](docs/README.md) · [Rails](docs/rails.md) ·
+[API reference](docs/reference.md) · [examples](examples) ·
+[HTTP API](https://mailermine.com/developers/docs)
+
 ## Installation
 
 ```ruby
@@ -24,7 +28,7 @@ Requires Ruby 2.6+.
 ```ruby
 require "mailermine"
 
-client = MailerMine::Client.new(api_key: ENV.fetch("MAILERMINE_API_KEY"))
+client = MailerMine::Client.new # reads MAILERMINE_API_KEY; or pass api_key:
 
 response = client.emails.send(
   from: "Acme <hello@acme.com>",
@@ -51,14 +55,19 @@ MailerMine.client.emails.send(...)
 
 ## Rails (ActionMailer)
 
-```ruby
-# config/initializers/mailermine.rb
-MailerMine.api_key = ENV.fetch("MAILERMINE_API_KEY")
+Full guide: [docs/rails.md](docs/rails.md).
 
+```ruby
 # config/environments/production.rb
 config.action_mailer.delivery_method = :mailermine
-# or, instead of the initializer:
-# config.action_mailer.mailermine_settings = { api_key: ENV["MAILERMINE_API_KEY"] }
+```
+
+That's all if `MAILERMINE_API_KEY` is set. To use Rails credentials instead:
+
+```ruby
+# config/initializers/mailermine.rb
+MailerMine.api_key = Rails.application.credentials.dig(:mailermine, :api_key)
+# or: config.action_mailer.mailermine_settings = { api_key: ..., timeout: 10 }
 ```
 
 Your mailers stay unchanged. HTML and text parts, cc/bcc, reply-to and attachments are
@@ -90,11 +99,11 @@ Mail.defaults { delivery_method MailerMine::Mailer, api_key: ENV["MAILERMINE_API
 
 ```ruby
 MailerMine::Client.new(
-  api_key: "...",
+  api_key: "...",         # default ENV["MAILERMINE_API_KEY"]
   timeout: 10,            # seconds per attempt, default 30
   max_retries: 3,         # default 2; 0 disables
   max_retry_delay: 10,    # seconds, default 30
-  base_url: "https://mailermine.com/api/v1",
+  base_url: "https://mailermine.com/api/v1", # default ENV["MAILERMINE_BASE_URL"], then this
   user_agent: "my-app/1.0"
 )
 ```
@@ -220,6 +229,24 @@ client.api_keys.create(project_id, name: "Mailer", scopes: MailerMine::ScopePres
 `MailerMine::Scopes::EMAILS_SEND`, `DOMAINS_READ`, … `ADMIN`; presets `SENDING_ONLY`,
 `SENDING_AND_LOGS`, `MARKETING`.
 
+## Documentation and examples
+
+| Guide | |
+|---|---|
+| [Quick start](docs/quick-start.md) · [Rails](docs/rails.md) | first email, ActionMailer, webhooks controller |
+| [Configuration](docs/configuration.md) | keys, environment, timeouts, retries, global client |
+| [Sending email](docs/sending-email.md) | templates, attachments, tracking, idempotency |
+| [Domains](docs/domains.md) · [Templates](docs/templates.md) | setup |
+| [Contacts and audiences](docs/contacts.md) | lists, tags, segments, CSV import/export |
+| [Campaigns](docs/campaigns.md) · [Analytics and logs](docs/analytics.md) | marketing |
+| [Webhooks](docs/webhooks.md) · [Suppressions](docs/suppressions.md) | events and deliverability |
+| [Projects and API keys](docs/api-keys.md) · [Errors](docs/errors.md) · [Troubleshooting](docs/troubleshooting.md) | operations |
+
+Runnable scripts in [`examples/`](examples): `send_email.rb`, `templates.rb`,
+`domains.rb`, `contacts.rb`, `campaign.rb`, `analytics.rb`, `errors.rb`,
+`import_export.rb`, `api_keys.rb`, and the Rack `webhook_handler.rb`. Run one with
+`MAILERMINE_API_KEY=... ruby -Ilib examples/send_email.rb you@example.com`.
+
 ## Development
 
 ```bash
@@ -228,7 +255,8 @@ rake test
 ```
 
 `lib/mailermine/generated/` is generated from `openapi.json`; never edit it by hand. See
-`CLAUDE.md` and the API repo's `docs/SDK_SYNC.md` for the release process.
+[CONTRIBUTING.md](CONTRIBUTING.md) for the checks and the release process. Report security
+issues as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

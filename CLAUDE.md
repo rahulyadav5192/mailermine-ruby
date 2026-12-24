@@ -33,3 +33,10 @@ SDK, or add it to `UNWRAPPED_OPERATIONS` (keep that list identical across SDKs).
 ## Release
 Bump `lib/mailermine/version.rb` and `CHANGELOG.md`, `gem build mailermine.gemspec`,
 `gem push`. Publishing needs the owner's RubyGems credentials.
+
+## Docs and examples
+User docs live in `docs/` (one guide per area, plus `docs/reference.md`, the full method
+table) and `examples/` (run by `test/examples_test.rb`). A public API change updates the matching guide, `docs/reference.md`,
+the README and the examples in the same change. Doc snippets must use real signatures:
+check them against the code, not memory. `CONTRIBUTING.md` and `SECURITY.md` are the
+contributor-facing versions of these rules.

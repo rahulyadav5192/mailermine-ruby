@@ -14,6 +14,16 @@ First release. The version matches the feature level of the Node, Python and PHP
 
 ### Added
 
+- Guides in `docs/` (Rails, configuration, sending, domains, templates, contacts,
+  campaigns, analytics, webhooks, suppressions, API keys, errors, troubleshooting,
+  reference) and runnable scripts in `examples/`, which the test suite executes.
+- `MailerMine::Client.new` reads `MAILERMINE_API_KEY` and `MAILERMINE_BASE_URL` when
+  `api_key` / `base_url` aren't given (as the Python SDK does), so Rails apps only need the
+  environment variable and `delivery_method = :mailermine`.
+- Body-less POST/PUT/PATCH requests are sent with `Content-Type: application/json`
+  instead of Net::HTTP's default form encoding (which also printed a warning).
+- No dependency on the `base64` gem (not a default gem from Ruby 3.4): attachments in
+  `MailerMine::Mailer` are encoded with `Array#pack("m0")`.
 - All 18 resources and 174 methods of `@mailermine/node`, checked by a parity test.
 - Operation table and enums generated from the API's `openapi.json` by
   `scripts/generate.rb` (deterministic; standard library only).
