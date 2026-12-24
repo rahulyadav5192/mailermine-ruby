@@ -277,4 +277,3 @@ Module-level: `MailerMine.api_key=`, `MailerMine.client_options=`, `MailerMine.c
 | `create(params = nil, **attributes)` |
 | `status(export_id)` |
 | `download(export_id)` |
-174 174
