@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 
 module MailerMine
   # Sends Mail::Message objects (ActionMailer, or the mail gem directly)
@@ -83,7 +82,7 @@ module MailerMine
       params[:text] = text if text
 
       attachments = Array(mail.respond_to?(:attachments) ? mail.attachments : []).map do |file|
-        attachment = { filename: file.filename.to_s, content: Base64.strict_encode64(file.decoded.to_s) }
+        attachment = { filename: file.filename.to_s, content: [file.decoded.to_s].pack("m0") } # strict Base64; base64 is not a default gem from Ruby 3.4
         attachment[:content_type] = file.mime_type.to_s if file.respond_to?(:mime_type) && file.mime_type
         attachment
       end

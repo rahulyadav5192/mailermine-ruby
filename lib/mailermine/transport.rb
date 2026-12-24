@@ -155,6 +155,10 @@ module MailerMine
       if payload
         req["Content-Type"] = content_type
         req.body = payload
+      elsif req.request_body_permitted?
+        # Without this, Net::HTTP sends an empty form-encoded body and warns.
+        req["Content-Type"] = "application/json"
+        req.body = ""
       end
 
       http = Net::HTTP.new(uri.host, uri.port)

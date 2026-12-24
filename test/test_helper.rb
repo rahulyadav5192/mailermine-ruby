@@ -113,7 +113,7 @@ module TestHelpers
   end
 
   def teardown
-    Array(@fake_apis).each(&:stop)
+    Array(defined?(@fake_apis) ? @fake_apis : nil).each(&:stop)
     super
   end
 end

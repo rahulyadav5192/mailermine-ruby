@@ -62,7 +62,7 @@ class RoutesTest < Minitest::Test
       "GET /audiences/list/a1" => -> { c.audiences.get("list", "a1") },
       "PUT /lists/a1" => -> { c.audiences.update("list", "a1", name: "N") },
       "DELETE /segments/a1" => -> { c.audiences.delete("segment", "a1") },
-      "POST /lists" => -> { c.audiences.create(name: "N") },
+      "POST /lists (audience)" => -> { c.audiences.create(name: "N") },
       "POST /audiences/list/a1/contacts" => -> { c.audiences.add_contacts("a1", "c1") },
       "GET /campaigns" => -> { c.campaigns.list },
       "GET /campaigns/k1" => -> { c.campaigns.get("k1") },
@@ -119,7 +119,7 @@ class RoutesTest < Minitest::Test
     }
     cases.each do |expected, call|
       call.call
-      want, query = expected.split("?", 2)
+      want, query = expected.sub(/ \(.*\)\z/, "").split("?", 2)
       req = api.last
       assert_equal want, "#{req.method} #{req.path.sub('/api/v1', '')}", expected
       next unless query

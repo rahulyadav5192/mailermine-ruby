@@ -196,6 +196,9 @@ class ResourcesTest < Minitest::Test
     webhooks = client_for(api).webhooks
     webhooks.test("w")
     assert_equal "", api.last.body
+    assert_equal "application/json", api.last.headers["content-type"]
+    webhooks.get("w")
+    assert_nil api.last.headers["content-type"]
     webhooks.failures("w")
     assert_equal "failed", api.last.param("status")
   end

@@ -28,18 +28,22 @@ module MailerMine
 
     attr_reader :api_key, :base_url, :timeout, :user_agent, :max_retries, :max_retry_delay
 
-    # @param api_key [String] required
-    # @param base_url [String] API base URL (trailing slashes removed)
+    # @param api_key [String] required; falls back to ENV["MAILERMINE_API_KEY"]
+    # @param base_url [String] API base URL (trailing slashes removed); falls back to
+    #   ENV["MAILERMINE_BASE_URL"], then https://mailermine.com/api/v1
     # @param timeout [Numeric] per-attempt timeout in seconds (default 30)
     # @param max_retries [Integer] retries for 429/502/503/504 and network errors (default 2)
     # @param max_retry_delay [Numeric] longest single wait between retries, in seconds (default 30)
     # @param user_agent [String]
-    def initialize(api_key = nil, base_url: DEFAULT_BASE_URL, timeout: DEFAULT_TIMEOUT,
+    def initialize(api_key = nil, base_url: nil, timeout: DEFAULT_TIMEOUT,
                    max_retries: DEFAULT_MAX_RETRIES, max_retry_delay: DEFAULT_MAX_RETRY_DELAY,
                    user_agent: DEFAULT_USER_AGENT, **options)
-      api_key = options.fetch(:api_key, api_key)
-      raise ArgumentError, "MailerMine requires a non-empty api_key" if api_key.to_s.strip.empty?
+      api_key = options.fetch(:api_key, api_key) || ENV["MAILERMINE_API_KEY"]
+      if api_key.to_s.strip.empty?
+        raise ArgumentError, "MailerMine requires a non-empty api_key (or the MAILERMINE_API_KEY environment variable)"
+      end
 
+      base_url ||= ENV["MAILERMINE_BASE_URL"].to_s.strip.empty? ? DEFAULT_BASE_URL : ENV["MAILERMINE_BASE_URL"]
       @api_key = api_key.to_s.strip
       @base_url = normalize_base_url(base_url)
       @timeout = positive_number(timeout, "timeout")

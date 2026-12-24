@@ -7,7 +7,7 @@ class TransportTest < Minitest::Test
 
   def test_client_validates_configuration
     assert_raises(ArgumentError) { MailerMine::Client.new(api_key: " ") }
-    assert_raises(ArgumentError) { MailerMine::Client.new }
+    with_env("MAILERMINE_API_KEY" => nil) { assert_raises(ArgumentError) { MailerMine::Client.new } }
     assert_raises(ArgumentError) { MailerMine::Client.new(api_key: "k", base_url: "nope") }
     assert_raises(ArgumentError) { MailerMine::Client.new(api_key: "k", timeout: 0) }
     assert_raises(ArgumentError) { MailerMine::Client.new(api_key: "k", max_retries: -1) }
@@ -16,6 +16,26 @@ class TransportTest < Minitest::Test
     client = MailerMine::Client.new(" k ", base_url: "https://example.com/api/v1//")
     assert_equal "k", client.api_key
     assert_equal "https://example.com/api/v1", client.base_url
+  end
+
+  def test_client_reads_environment
+    with_env("MAILERMINE_API_KEY" => "env_key", "MAILERMINE_BASE_URL" => "https://staging.example.com/api/v1") do
+      client = MailerMine::Client.new
+      assert_equal "env_key", client.api_key
+      assert_equal "https://staging.example.com/api/v1", client.base_url
+      assert_equal "explicit", MailerMine::Client.new(api_key: "explicit").api_key
+    end
+    with_env("MAILERMINE_API_KEY" => "k", "MAILERMINE_BASE_URL" => nil) do
+      assert_equal MailerMine::Client::DEFAULT_BASE_URL, MailerMine::Client.new.base_url
+    end
+  end
+
+  def with_env(values)
+    saved = values.keys.map { |k| [k, ENV[k]] }.to_h
+    values.each { |k, v| ENV[k] = v }
+    yield
+  ensure
+    saved.each { |k, v| ENV[k] = v }
   end
 
   def test_sends_auth_headers_and_query
