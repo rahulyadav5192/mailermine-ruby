@@ -16776,11 +16776,19 @@
                 "type": "object",
                 "properties": {
                     "field_mappings": {
-                        "type": "array",
-                        "items": {
+                        "type": "object",
+                        "description": "CSV column header => contact field. Targets: `email` (required), `first_name`, `last_name`, `phone`, `company`, `country`, `city`, `state`, `job_title`, `birthday`, `audience`, `tags`, `status` (also sets the subscription), `custom:<field-uuid>`, or `ignore` to skip the column.",
+                        "additionalProperties": {
                             "type": "string"
                         },
-                        "minItems": 1
+                        "minProperties": 1,
+                        "examples": [
+                            {
+                                "Email": "email",
+                                "First name": "first_name",
+                                "Notes": "ignore"
+                            }
+                        ]
                     },
                     "duplicate_strategy": {
                         "type": [

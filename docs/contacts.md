@@ -146,8 +146,8 @@ client.imports.status(job[:id])[:status] # poll until "completed" or "failed"
 ```
 
 Mapping targets: `email` (required), `first_name`, `last_name`, `phone`, `company`,
-`country`, `city`, `state`, `job_title`, `birthday`, `audience`, `tags`, `status`,
-`subscribed`, `custom:<field-uuid>`, or `ignore`.
+`country`, `city`, `state`, `job_title`, `birthday`, `audience`, `tags`, `status` (also
+sets the subscription), `custom:<field-uuid>`, or `ignore`.
 
 `imports.cancel` always raises `MailerMine::ApiError` with status 405: the API has no
 endpoint to cancel an import (the method exists for parity with the other SDKs). An import
